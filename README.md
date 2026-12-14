@@ -1,5 +1,7 @@
 # JEPA Radar — JEPA 范式爆发前夜：LeCun × 浙大孙俊涵技术全景与突破推演
 
+🌐 **在线访问地址（GitHub Pages）**：https://wenyu-robot.github.io/jepa-radar/
+
 一个零依赖、单页交互式 **JEPA（Joint-Embedding Predictive Architecture）世界模型研究梳理与前瞻情报站**，帮助科研人员、具身智能工程师与技术关注者快速看懂 **Yann LeCun（Meta / AMI Labs）** 与 **浙江大学孙俊涵团队（ZJU CAD&CG）** 的核心脉络与最新突破。
 
 ![JEPA Radar Cover](./og-cover.png)
@@ -26,7 +28,7 @@
   1. 将本仓库推送到 GitHub；
   2. 进入仓库 **Settings → Pages**；
   3. **Source** 选择 `Deploy from a branch`，分支选 `main`，目录选 `/ (root)`，点击 **Save**；
-  4. 等待约 30 秒，即可通过 `https://<你的用户名>.github.io/<仓库名>/` 公开访问！
+  4. 等待约 30 秒，即可通过 https://wenyu-robot.github.io/jepa-radar/ 公开访问！
 
 ## 📚 核心参考文献与项目
 
