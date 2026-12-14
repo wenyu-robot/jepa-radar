@@ -1,0 +1,1925 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JEPA 范式爆发前夜：LeCun × 浙大孙俊涵技术全景与突破推演 | JEPA Radar</title>
+  <meta name="description" content="系统梳理 Yann LeCun (I-JEPA / V-JEPA 2 / LeJEPA / LeWM / AMI Labs) 与浙大孙俊涵 (INTACT / SADL) 的世界模型演进图谱、交互式原理实验室与 18M 零样本真机突破深度推演。" />
+  <meta name="keywords" content="JEPA, World Model, Yann LeCun, V-JEPA 2, LeJEPA, SIGReg, LeWorldModel, INTACT, SADL, Junhan Sun, 孙俊涵, 具身智能, 世界模型" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="JEPA 范式爆发前夜：LeCun × 浙大孙俊涵技术全景与突破推演" />
+  <meta property="og:description" content="18M 模型 · 0% 表征坍缩 · 3ms 免搜索直出动作 · 10+ 仿真轨迹零样本真机——一页看懂 JEPA 世界模型核心脉络、交互实验室与早期入局指南。" />
+  <meta property="og:image" content="./og-cover.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="JEPA 范式爆发前夜：LeCun × 浙大孙俊涵技术全景与突破推演" />
+  <meta name="twitter:description" content="18M 模型 · 0% 坍缩率 · 3ms 规划延迟——LeCun × 浙大孙俊涵 JEPA 技术全景、SADL/INTACT 交互实验室与技术推演。" />
+  <meta name="twitter:image" content="./og-cover.png" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b0f19'/%3E%3Ccircle cx='32' cy='32' r='16' fill='none' stroke='%2338bdf8' stroke-width='5'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23f59e0b'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --bg-elev: #111827;
+      --bg-card: #151e31;
+      --bg-card-hover: #1a253d;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(56, 189, 248, 0.45);
+      --text: #e2e8f0;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --accent-3: #f59e0b;
+      --accent-green: #10b981;
+      --accent-rose: #f43f5e;
+      --glow: 0 0 28px rgba(56, 189, 248, 0.15);
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      --code-bg: #0d1322;
+      --pill-bg: rgba(56, 189, 248, 0.12);
+    }
+
+    [data-theme="light"] {
+      --bg: #f8fafc;
+      --bg-elev: #ffffff;
+      --bg-card: #ffffff;
+      --bg-card-hover: #f1f5f9;
+      --border: rgba(15, 23, 42, 0.1);
+      --border-strong: rgba(2, 132, 199, 0.45);
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-dim: #64748b;
+      --accent: #0284c7;
+      --accent-2: #4f46e5;
+      --accent-3: #d97706;
+      --accent-green: #059669;
+      --accent-rose: #e11d48;
+      --glow: 0 0 24px rgba(2, 132, 199, 0.1);
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --code-bg: #f1f5f9;
+      --pill-bg: rgba(2, 132, 199, 0.1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.68;
+      overflow-x: hidden;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* Top Nav */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(14px);
+      background: color-mix(in srgb, var(--bg) 82%, transparent);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: 0.3px;
+    }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+      animation: pulse 2.2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.65; }
+    }
+    .nav-links {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .nav-links a {
+      color: var(--text-muted);
+      font-size: 13px;
+      padding: 6px 11px;
+      border-radius: 8px;
+      transition: all 0.2s;
+      text-decoration: none;
+    }
+    .nav-links a:hover, .nav-links a.active {
+      color: var(--text);
+      background: var(--pill-bg);
+    }
+    .theme-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      transition: all 0.2s;
+    }
+    .theme-btn:hover { border-color: var(--accent); }
+
+    /* Container & Sections */
+    .container {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+    section {
+      padding: 56px 0 20px;
+    }
+    .sec-head {
+      margin-bottom: 26px;
+    }
+    .sec-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: var(--pill-bg);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .sec-head h2 {
+      font-size: clamp(22px, 3vw, 30px);
+      line-height: 1.25;
+      margin-bottom: 8px;
+    }
+    .sec-head p {
+      color: var(--text-muted);
+      max-width: 820px;
+      font-size: 15px;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 52px 0 30px;
+      position: relative;
+    }
+    .hero-box {
+      background: radial-gradient(circle at 85% 15%, rgba(56, 189, 248, 0.14), transparent 45%),
+                  radial-gradient(circle at 12% 85%, rgba(129, 140, 248, 0.12), transparent 45%),
+                  var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 36px 32px;
+      box-shadow: var(--shadow);
+    }
+    .hero-meta {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .badge {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-muted);
+    }
+    .badge.hot {
+      border-color: rgba(245, 158, 11, 0.45);
+      background: rgba(245, 158, 11, 0.12);
+      color: var(--accent-3);
+    }
+    .badge.blue {
+      border-color: rgba(56, 189, 248, 0.45);
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--accent);
+    }
+    .badge.green {
+      border-color: rgba(16, 185, 129, 0.45);
+      background: rgba(16, 185, 129, 0.12);
+      color: var(--accent-green);
+    }
+    .badge.rose {
+      border-color: rgba(244, 63, 94, 0.45);
+      background: rgba(244, 63, 94, 0.12);
+      color: var(--accent-rose);
+    }
+    .hero h1 {
+      font-size: clamp(26px, 4vw, 40px);
+      line-height: 1.22;
+      margin-bottom: 14px;
+      letter-spacing: -0.4px;
+    }
+    .hero h1 span {
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero-sub {
+      font-size: 15.5px;
+      color: var(--text-muted);
+      max-width: 880px;
+      margin-bottom: 26px;
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+    }
+    .kpi-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .kpi-val {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      margin-bottom: 4px;
+    }
+    .kpi-val.cyan { color: var(--accent); }
+    .kpi-val.green { color: var(--accent-green); }
+    .kpi-val.amber { color: var(--accent-3); }
+    .kpi-val.violet { color: var(--accent-2); }
+    .kpi-desc {
+      font-size: 12.5px;
+      color: var(--text-dim);
+    }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 18px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    /* Paradigm Switcher */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .tab-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 8px 15px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .tab-btn:hover { border-color: var(--accent); color: var(--text); }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #0b0f19;
+      border-color: var(--accent);
+    }
+    [data-theme="light"] .tab-btn.active { color: #ffffff; }
+
+    /* Paradigm visual compare */
+    .paradigm-stage {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+    @media (max-width: 860px) {
+      .paradigm-stage { grid-template-columns: 1fr; }
+    }
+    .svg-box {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 240px;
+    }
+    .spec-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .spec-list li {
+      font-size: 14px;
+      padding: 10px 12px;
+      background: var(--code-bg);
+      border-radius: 10px;
+      border-left: 3px solid var(--accent);
+    }
+    .spec-list li strong { color: var(--text); }
+
+    /* Three Pillars */
+    .pillar {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .pillar-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .pillar-num {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: 0.5px;
+    }
+    .status-pill {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .status-solved { background: rgba(16, 185, 129, 0.15); color: var(--accent-green); }
+    .status-breaking { background: rgba(245, 158, 11, 0.15); color: var(--accent-3); }
+    .progress-bar {
+      height: 7px;
+      border-radius: 99px;
+      background: var(--code-bg);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-green));
+    }
+
+    /* Timeline & Project Atlas */
+    .timeline-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 14px;
+    }
+    .proj-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      cursor: pointer;
+      transition: all 0.2s;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .proj-card:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-card-hover);
+      transform: translateY(-2px);
+    }
+    .proj-card.selected {
+      border-color: var(--accent);
+      box-shadow: var(--glow);
+    }
+    .proj-card.zju { border-top: 3px solid var(--accent-3); }
+    .proj-card.lecun { border-top: 3px solid var(--accent); }
+    .proj-card.rumor {
+      border-top: 3px solid var(--accent-rose);
+      background: linear-gradient(180deg, rgba(244, 63, 94, 0.08), var(--bg-card) 55%);
+    }
+    .proj-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .proj-title {
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .proj-one {
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+    .proj-tags {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: auto;
+      padding-top: 6px;
+    }
+    .mini-tag {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--code-bg);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+    .detail-drawer {
+      margin-top: 18px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: var(--glow);
+    }
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .detail-box {
+      background: var(--code-bg);
+      border-radius: 12px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      font-size: 13.5px;
+    }
+    .detail-box h4 {
+      font-size: 12.5px;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      letter-spacing: 0.4px;
+    }
+
+    /* Interactive SADL Lab */
+    .lab-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 20px;
+    }
+    @media (max-width: 900px) {
+      .lab-grid { grid-template-columns: 1fr; }
+    }
+    .slider-row {
+      margin: 14px 0;
+    }
+    .slider-row label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13.5px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .formula-box {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-family: "Cambria Math", "Times New Roman", Consolas, monospace;
+      font-size: 15px;
+      text-align: center;
+      margin: 12px 0;
+      color: var(--accent);
+    }
+    .metric-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .metric-mini {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+    .metric-mini .m-lbl { font-size: 11.5px; color: var(--text-muted); }
+    .metric-mini .m-val { font-size: 18px; font-weight: 800; margin-top: 2px; }
+
+    /* Detective Board */
+    .detective-wrap {
+      display: grid;
+      grid-template-columns: 0.95fr 1.35fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .detective-wrap { grid-template-columns: 1fr; }
+    }
+    .clue-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .clue-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 15px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .clue-item:hover { border-color: var(--accent-3); }
+    .clue-item.active {
+      border-color: var(--accent-3);
+      background: rgba(245, 158, 11, 0.1);
+      box-shadow: 0 0 18px rgba(245, 158, 11, 0.14);
+    }
+    .clue-quote {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .clue-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .hypo-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .hypo-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      transition: all 0.25s;
+    }
+    .hypo-card.highlighted {
+      border-color: var(--accent-3);
+      box-shadow: 0 0 24px rgba(245, 158, 11, 0.2);
+      transform: translateX(4px);
+    }
+    .hypo-card.dimmed {
+      opacity: 0.42;
+    }
+    .hypo-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .conf-badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+    }
+    .hypo-card h3 {
+      font-size: 16.5px;
+      margin-bottom: 8px;
+    }
+    .hypo-body {
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+    .hypo-body ul {
+      margin: 8px 0 0 18px;
+    }
+    .hypo-body li { margin-bottom: 5px; }
+    .evidence-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .ev-pill {
+      font-size: 11.5px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: rgba(245, 158, 11, 0.12);
+      color: var(--accent-3);
+      border: 1px solid rgba(245, 158, 11, 0.28);
+    }
+
+    /* Skepticism / Verification Box */
+    .caution-box {
+      margin-top: 20px;
+      background: linear-gradient(135deg, rgba(244, 63, 94, 0.08), var(--bg-card));
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      border-radius: 16px;
+      padding: 22px;
+    }
+    .caution-box h3 {
+      color: var(--accent-rose);
+      font-size: 16.5px;
+      margin-bottom: 10px;
+    }
+
+    /* Action Playbook & Checklist */
+    .checklist {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .chk-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 14px;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .chk-row:hover { border-color: var(--accent); }
+    .chk-row input {
+      margin-top: 4px;
+      width: 17px;
+      height: 17px;
+      accent-color: var(--accent-green);
+      cursor: pointer;
+    }
+    .chk-row.done {
+      opacity: 0.62;
+      text-decoration: line-through;
+    }
+    .repo-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      margin-top: 12px;
+    }
+    .repo-table th, .repo-table td {
+      padding: 11px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    .repo-table th {
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 12px;
+      text-transform: uppercase;
+    }
+    .repo-table tr:hover td { background: var(--code-bg); }
+
+    footer {
+      margin-top: 56px;
+      padding: 28px 0 44px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-dim);
+    }
+    .code-inline {
+      font-family: Consolas, Menlo, monospace;
+      font-size: 0.9em;
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span>JEPA 爆发前夜 · 情报研报</span>
+    </div>
+    <nav class="nav-links">
+      <a href="#why-jepa">核心问题</a>
+      <a href="#atlas">项目图谱</a>
+      <a href="#labs">原理实验室</a>
+      <a href="#detective">前瞻技术推演</a>
+      <a href="#playbook">早期上车指南</a>
+    </nav>
+    <div style="display:flex; gap:8px; align-items:center;">
+      <button class="theme-btn" id="shareBtn" title="复制页面链接分享">🔗 分享</button>
+      <button class="theme-btn" id="themeToggle" title="切换深浅色模式">☀️ 切换浅色</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-box">
+      <div class="hero-meta">
+        <span class="badge hot">🔥 2026.12 实时前瞻</span>
+        <span class="badge blue">Yann LeCun · Meta / AMI Labs</span>
+        <span class="badge green">浙大 孙俊涵 · ZJU CAD&amp;CG</span>
+        <span class="badge rose">社区前瞻动态交叉推演</span>
+      </div>
+      <h1>JEPA 世界模型爆发前夜：<span>核心问题全景与「孙俊涵修改」深度推演</span></h1>
+      <p class="hero-sub">
+        为什么 LeCun 离开 Meta 创立估值百亿级别的 AMI Labs 死磕 JEPA？为什么浙大博士生孙俊涵团队在 2026 下半年连发 <strong>INTACT</strong> 与 <strong>SADL</strong>（获 LeCun 亲自回复“Nice”）之后，2026 年 12 月社区一线又传出 <em>“18M 模型、no pretrain、无轨迹优化、10+ 仿真轨迹零样本真机、JEPA completely solved”</em> 的重磅前瞻动向？本页帮你一次性打通底层逻辑、项目谱系、技术推演与早期入局路线。
+      </p>
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">端到端极小模型尺度</div>
+          <div class="kpi-val cyan">15M → 18M</div>
+          <div class="kpi-desc">LeWM (~15M) + 孙俊涵新模型 (18M)，相比 7B+ VLA 缩小约 400 倍</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">SADL 表征坍缩率</div>
+          <div class="kpi-val green">50% → 0%</div>
+          <div class="kpi-desc">零新增参数单边供需正则，编码器有效秩提升 3.4×–6.4×</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">INTACT 推理规划延迟</div>
+          <div class="kpi-val amber">1.48s → 3ms</div>
+          <div class="kpi-desc">同构意图-动作空间彻底干掉 CEM 采样搜索，提速 ~300×</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">社区前瞻演示数据效率</div>
+          <div class="kpi-val violet">10+ Sim → Zero-Shot</div>
+          <div class="kpi-desc">仅看 RoboTwin 专家轨迹，无语言无预训练，真机外推抓空中方块</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 1: WHY JEPA -->
+  <section id="why-jepa">
+    <div class="sec-head">
+      <div class="sec-tag">01 / First Principles</div>
+      <h2>他们到底围绕什么问题展开研究？</h2>
+      <p>想看懂 LeCun 和孙俊涵的所有论文，先抓住一句话：<strong>“智能的本质不是逐像素/逐词元地背诵表象，而是在抽象潜空间里预测世界如何因动作而改变。”</strong></p>
+    </div>
+
+    <div class="tabs" id="paradigmTabs">
+      <button class="tab-btn active" data-paradigm="jepa">⚡ JEPA（潜空间预测世界模型）</button>
+      <button class="tab-btn" data-paradigm="llm">📝 LLM / VLA（Token 自回归）</button>
+      <button class="tab-btn" data-paradigm="gen">🎬 视频生成模型（Pixel 扩散重建）</button>
+    </div>
+
+    <div class="card">
+      <div class="paradigm-stage">
+        <div class="svg-box" id="paradigmSvg"></div>
+        <div id="paradigmInfo"></div>
+      </div>
+    </div>
+
+    <div style="margin-top: 22px;">
+      <h3 style="font-size: 18px; margin-bottom: 14px;">JEPA 长期压抑的「三大死结」—— 以及 2025–2026 是如何被逐一击穿的</h3>
+      <div class="grid-3">
+        <div class="pillar">
+          <div class="pillar-top">
+            <span class="pillar-num">死结 ① · 训练稳定性</span>
+            <span class="status-pill status-solved">2026.11 已基本击穿</span>
+          </div>
+          <h3>表征坍缩 (Representation Collapse)</h3>
+          <p style="font-size: 13.5px; color: var(--text-muted);">
+            没有像素重建做锚点，编码器最容易“作弊”：把所有输入都映射成同一个常数向量，预测误差瞬间归零。过去只能靠 EMA、stop-gradient、动量教师等脆弱“炼丹术”。
+          </p>
+          <div class="progress-bar"><div class="progress-fill" style="width: 96%;"></div></div>
+          <p style="font-size: 12.5px; color: var(--accent-green);">
+            <strong>突破链路：</strong>LeJEPA/SIGReg (25.11) → LeWM (26.03) → <strong>孙俊涵 SADL (26.11)</strong> 把随机种子坍缩率压到 0%。
+          </p>
+        </div>
+
+        <div class="pillar">
+          <div class="pillar-top">
+            <span class="pillar-num">死结 ② · 决策与控制</span>
+            <span class="status-pill status-solved">2026.07 已大幅击穿</span>
+          </div>
+          <h3>世界模型只能“做裁判”，规划极慢</h3>
+          <p style="font-size: 13.5px; color: var(--text-muted);">
+            V-JEPA 2 和 LeWM 学的是前向模型 (<i>z</i><sub>t</sub>, <i>a</i><sub>t</sub>) → <i>ẑ</i><sub>t+1</sub>。真要控制机械臂，必须在测试时用 CEM/MPPI 盲采样几千条动作序列反复评估，单步耗时超 1 秒，无法实时闭环。
+          </p>
+          <div class="progress-bar"><div class="progress-fill" style="width: 92%;"></div></div>
+          <p style="font-size: 12.5px; color: var(--accent-green);">
+            <strong>突破链路：</strong><strong>孙俊涵 INTACT (26.07)</strong> 提出同构意图-动作学习，直接从目标潜向量映射动作，延迟 1.48s → 3ms。
+          </p>
+        </div>
+
+        <div class="pillar">
+          <div class="pillar-top">
+            <span class="pillar-num">死结 ③ · 泛化与多模态</span>
+            <span class="status-pill status-breaking">2026.12 正在爆发！</span>
+          </div>
+          <h3>无预训练极少样本 Sim2Real &amp; 多模态互促</h3>
+          <p style="font-size: 13.5px; color: var(--text-muted);">
+            外界一直质疑：脱离 DINOv2/百亿大模型预训练，小规模 JEPA 能否在真实物理世界跨域泛化，甚至反过来解决多模态理解、挑战庞大 LLM 架构？
+          </p>
+          <div class="progress-bar"><div class="progress-fill" style="width: 78%; background: linear-gradient(90deg, var(--accent-3), var(--accent-rose));"></div></div>
+          <p style="font-size: 12.5px; color: var(--accent-3);">
+            <strong>引爆点：</strong>VL-JEPA + V-JEPA 2.1 + AMI Labs + <strong>孙俊涵下周即将公开的 18M 零样本真机 &amp; 端侧多模态新突破</strong>。
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 2: PROJECT ATLAS -->
+  <section id="atlas">
+    <div class="sec-head">
+      <div class="sec-tag">02 / Research Lineage</div>
+      <h2>LeCun 系 × 浙大孙俊涵系：核心项目演进图谱</h2>
+      <p>点击任意项目卡片，展开查看其<strong>要解决的问题、核心公式/机制、量化成果与开源地址</strong>。两条主线在 2026 年下半年精准合流！</p>
+    </div>
+
+    <div class="tabs" id="atlasFilter">
+      <button class="tab-btn active" data-filter="all">全部核心里程碑 (11)</button>
+      <button class="tab-btn" data-filter="lecun">🔵 LeCun / Meta / AMI 系</button>
+      <button class="tab-btn" data-filter="zju">🟠 浙大 孙俊涵 (zju3dv) 系</button>
+      <button class="tab-btn" data-filter="robotics">🤖 具身与世界模型直接相关</button>
+    </div>
+
+    <div class="timeline-grid" id="atlasGrid"></div>
+    <div class="detail-drawer" id="atlasDetail"></div>
+  </section>
+
+  <!-- SECTION 3: INTERACTIVE LABS -->
+  <section id="labs">
+    <div class="sec-head">
+      <div class="sec-tag">03 / Technical Deep-Dive</div>
+      <h2>硬核原理交互实验室：亲手看懂 SADL 与 INTACT</h2>
+      <p>光看摘要容易云里雾里——下面两个交互式演示把孙俊涵最核心的两块技术底座（<strong>SADL 供需防坍缩</strong> 与 <strong>INTACT 无搜索直出动作</strong>）可视化拆解出来。</p>
+    </div>
+
+    <div class="lab-grid">
+      <!-- Lab 1: SADL -->
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+          <h3 style="font-size: 17px;">🧪 实验室 A：SADL 供需几何防坍缩</h3>
+          <span class="badge green">arXiv:2611.21596</span>
+        </div>
+        <p style="font-size: 13.5px; color: var(--text-muted); margin-bottom: 10px;">
+          <strong>为什么连 SIGReg / VICReg 都会有 50% 概率坍缩？</strong><br/>
+          因为正则项加在投影头输出 <i>Z</i> = <i>P</i><sub>φ</sub>(<i>H</i>) 上。BatchNorm 投影头可以“作弊”：把编码器 <i>H</i> 里微弱的噪声强行放大去满足 <i>Z</i> 的高斯/方差要求（需求 <i>q</i>），而上游编码器 <i>H</i> 的真实样本差异（供给 <i>k</i>）早已萎缩坍缩！
+        </p>
+
+        <div class="formula-box">
+          L<sub>SADL</sub> = [ log(q + ε) − log(k + ε) ]<sub>+</sub><sup>2</sup>
+        </div>
+
+        <div class="slider-row">
+          <label>
+            <span>投影端需求容量 q（Demand，detach 梯度）</span>
+            <span id="qVal" style="color:var(--accent);">1.20</span>
+          </label>
+          <input type="range" id="qSlider" min="0.2" max="2.5" step="0.05" value="1.20" />
+        </div>
+
+        <div class="slider-row">
+          <label>
+            <span>编码器真实供给容量 k（Supply，Encoder H）</span>
+            <span id="kVal" style="color:var(--accent-3);">0.45</span>
+          </label>
+          <input type="range" id="kSlider" min="0.05" max="2.5" step="0.05" value="0.45" />
+        </div>
+
+        <div style="display:flex; gap:10px; align-items:center; margin: 12px 0;">
+          <button class="tab-btn active" id="sadlToggle">✅ 已开启 SADL 单边供给正则</button>
+          <span id="sadlStateText" style="font-size: 12.5px; color: var(--accent-3);"></span>
+        </div>
+
+        <div class="metric-row">
+          <div class="metric-mini">
+            <div class="m-lbl">供需缺口 (q − k)</div>
+            <div class="m-val" id="gapVal">0.75</div>
+          </div>
+          <div class="metric-mini">
+            <div class="m-lbl">SADL 惩罚 Loss</div>
+            <div class="m-val" id="lossVal" style="color:var(--accent-rose);">0.94</div>
+          </div>
+          <div class="metric-mini">
+            <div class="m-lbl">编码器健康状态</div>
+            <div class="m-val" id="healthVal" style="font-size:14px;">梯度拉回中</div>
+          </div>
+        </div>
+
+        <div class="svg-box" style="min-height: 150px; margin-top: 14px;" id="sadlSvg"></div>
+      </div>
+
+      <!-- Lab 2: INTACT vs CEM -->
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+          <h3 style="font-size: 17px;">⚡ 实验室 B：INTACT 同构意图 vs CEM 轨迹优化</h3>
+          <span class="badge blue">arXiv:2607.26056</span>
+        </div>
+        <p style="font-size: 13.5px; color: var(--text-muted); margin-bottom: 12px;">
+          传统世界模型（如 V-JEPA 2 / LeWM）需要昂贵的在线规划搜索；INTACT 在训练时同时把动作绑定到<strong>局部变化意图</strong> (<i>z</i><sub>t+1</sub> − <i>z</i><sub>t</sub>) 与<strong>远期目标意图</strong> (sg(<i>z</i><sub>g</sub>) − <i>z</i><sub>t</sub>)，用同一套 4-slot 同构算子实现单次前向直出动作。
+        </p>
+
+        <div class="tabs" id="controlModeTabs" style="margin-bottom: 12px;">
+          <button class="tab-btn active" data-mode="intact">🚀 INTACT Direct（无轨迹优化 · 3ms）</button>
+          <button class="tab-btn" data-mode="cem">🐢 传统 JEPA + CEM（在线采样 · 1480ms）</button>
+        </div>
+
+        <div class="svg-box" style="min-height: 240px;" id="controlSvg"></div>
+
+        <div class="detail-box" style="margin-top: 14px;" id="controlNote"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 4: DETECTIVE BOARD -->
+  <section id="detective">
+    <div class="sec-head">
+      <div class="sec-tag">04 / Signal Forensics &amp; Technical Deduction</div>
+      <h2>前瞻动态「技术推理板」：基于 INTACT + SADL，究竟做了什么修改才敢说 "JEPA Completely Solved"？</h2>
+      <p>左侧汇总了 2026 年 12 月中旬学术与具身社区流传的一线前瞻线索（已做公开脱敏整理）。<strong>点击任意一条技术线索</strong>，右侧将自动高亮该线索所对应的底层原理推演与因果链！</p>
+    </div>
+
+    <div class="detective-wrap">
+      <!-- Clues -->
+      <div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <h3 style="font-size:15px; color:var(--accent-3);">📌 社区一线技术线索（点击筛选关联推演）</h3>
+          <button class="theme-btn" id="resetClue" style="font-size:12px; padding:4px 10px;">显示全部</button>
+        </div>
+        <div class="clue-list" id="clueList"></div>
+      </div>
+
+      <!-- Hypotheses -->
+      <div>
+        <h3 style="font-size:15px; color:var(--accent); margin-bottom:10px;">🧠 深度技术推演矩阵（区分已证实底座 vs 新增修改推测）</h3>
+        <div class="hypo-stack" id="hypoStack"></div>
+      </div>
+    </div>
+
+    <!-- Calm Skepticism & Verification Checklist -->
+    <div class="caution-box">
+      <h3>🧊 冷静校验：防“情绪上头”的 6 个下周论文核验硬指标</h3>
+      <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 10px;">
+        科研人员在刚跑出惊艳 Demo 时往往非常兴奋（“世界线要变了”“completely solved”）。想真正在技术早期“喝一口汤”而不是被 hype 误导，下周论文/代码发布后，重点盯死这 6 个检验点：
+      </p>
+      <div class="grid-2" style="gap: 12px;">
+        <div class="detail-box">
+          <h4>1. Sim2Real 到底依赖多少域随机化？</h4>
+          如果“no pretrain + 10 条仿真”需要针对特定真机桌面做精细的光照/颜色随机化或背景裁剪，那泛化边界仍在视觉预处理；若几乎无特调域随机化就能跨 D435/鱼眼直接迁真机，则是真·范式级突破。
+        </div>
+        <div class="detail-box">
+          <h4>2. “目标图像 <i>z</i><sub>g</sub>” 从哪来？</h4>
+          INTACT 是 Goal-Conditioned（需要给目标态图像 <i>z</i><sub>g</sub>）。在“没有语言”的情况下，真机演示里方块被拿到空中时，目标态是如何给定的？是单张示范末帧、子目标预测器，还是物体中心意图提取？
+        </div>
+        <div class="detail-box">
+          <h4>3. 18M 模型的任务复杂度天花板</h4>
+          <span class="code-inline">handover_block</span> 是单技能/短程操作。它能否扩展到<strong>多阶段长程任务</strong>（如叠衣服、做饭、多物体遮挡重排）？是否需要引入分层 H-JEPA？
+        </div>
+        <div class="detail-box">
+          <h4>4. “几十M多模态”的基准含金量</h4>
+          社区动态提到“在训了，几十M，手机能跑”。需区分：这是<strong>特定多模态对齐/感知任务</strong>，还是能覆盖开放世界知识问答与逻辑推理？后者仍需与轻量化语义解码器/记忆库结合。
+        </div>
+        <div class="detail-box">
+          <h4>5. 训练稳定性与复现成本</h4>
+          换一批全新任务、换不同相机内参、换不同随机种子，SADL + 新架构是否真能做到“一行代码即插即用、零坍缩、单卡几小时出效果”？
+        </div>
+        <div class="detail-box">
+          <h4>6. 与 VLA (π0 / OpenVLA) 的正面消融</h4>
+          在同等真机硬件（Piper / Franka）和同等少样本（10–50 条）下，18M JEPA 对比 3B–7B 预训练 VLA 的成功率、抗干扰能力、推理帧率与 OOD 空间外推对比。
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 5: EARLY-MOVER PLAYBOOK -->
+  <section id="playbook">
+    <div class="sec-head">
+      <div class="sec-tag">05 / Actionable Playbook</div>
+      <h2>如何在技术爆发前期「喝一口汤」？实操路线图</h2>
+      <p>JEPA 生态正处于类似 <strong>2020 年 Diffusion / 2022 年 LoRA</strong> 爆发前夕的甜蜜点：<strong>模型极小（15M–18M，个人单卡就能训）、核心数学极简（50 行 SIGReg + 几行 SADL）、开源代码刚成型、大厂百亿资金（AMI Labs）刚刚进场。</strong></p>
+    </div>
+
+    <div class="tabs" id="playTabs">
+      <button class="tab-btn active" data-play="research">🎓 路线 A：科研发顶会 / 抢第一波红利</button>
+      <button class="tab-btn" data-play="robotics">🦾 路线 B：低成本具身复现 &amp; 落地</button>
+      <button class="tab-btn" data-play="edge">📱 路线 C：端侧极小多模态 / 工具生态</button>
+      <button class="tab-btn" data-play="repos">📦 核心开源项目 &amp; 抢跑清单</button>
+    </div>
+
+    <div class="card" id="playContent"></div>
+  </section>
+</main>
+
+<footer>
+  <div class="container">
+    JEPA 技术全景与突破推演情报站 · 基于公开学术论文（arXiv:2301.08243 / 2506.09985 / 2511.08544 / 2512.10942 / 2603.14482 / 2603.19312 / 2607.26056 / 2611.21596）与 2026.12 社区公开前瞻动态交叉整理。<br/>
+    声明：页面中“技术推演”板块属于基于已发表论文（LeWM / INTACT / SADL）的学术逻辑推导，不代表任何研究团队官方声明，所有待验证点均已标注核验边界。
+  </div>
+</footer>
+
+<script>
+
+const shareBtn = document.getElementById('shareBtn');
+shareBtn.addEventListener('click', async () => {
+  const url = window.location.href;
+  try {
+    await navigator.clipboard.writeText(url);
+    shareBtn.textContent = '✅ 已复制链接';
+  } catch {
+    prompt('复制下方链接分享：', url);
+  }
+  setTimeout(() => { shareBtn.textContent = '🔗 分享'; }, 2000);
+});
+
+// ================= THEME TOGGLE =================
+const themeToggle = document.getElementById('themeToggle');
+themeToggle.addEventListener('click', () => {
+  const html = document.documentElement;
+  const isDark = html.getAttribute('data-theme') === 'dark';
+  html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  themeToggle.textContent = isDark ? '🌙 切换深色' : '☀️ 切换浅色';
+});
+
+// ================= SECTION 1: PARADIGM COMPARISON =================
+const paradigms = {
+  jepa: {
+    title: 'JEPA：联合嵌入预测架构（潜空间世界模型）',
+    quote: '“架构对了，18M 就能理解物理意图；架构错了，才需要千亿参数硬背。”',
+    bullets: [
+      '<strong>预测对象：</strong>不预测像素、不预测逐字 Token，只预测<strong>未来状态/目标模态的抽象潜向量</strong> z<sub>t+1</sub>。',
+      '<strong>丢弃噪声：</strong>树叶怎么晃、背景灯光怎么变、D435 相机的噪点——这些与物理因果无关的细节被编码器主动忽略。',
+      '<strong>极低算力：</strong>LeWM (~15M)、孙俊涵新模型 (18M) 单卡几小时从零训完，推理低至 3ms，天然适配手机与机器人端侧。',
+      '<strong>核心挑战（正在被解决）：</strong>防止潜空间坍缩（SIGReg + SADL）与无需搜索直出动作（INTACT）。'
+    ],
+    svg: `
+      <svg viewBox="0 0 480 230" width="100%" height="225">
+        <defs>
+          <marker id="arrC" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+          </marker>
+          <marker id="arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981"/>
+          </marker>
+        </defs>
+        <rect x="14" y="24" width="94" height="54" rx="10" fill="rgba(56,189,248,0.12)" stroke="#38bdf8" stroke-width="1.5"/>
+        <text x="61" y="47" fill="currentColor" font-size="12" font-weight="700" text-anchor="middle">当前观测 x_t</text>
+        <text x="61" y="65" fill="#94a3b8" font-size="10.5" text-anchor="middle">图像 / 传感器</text>
+
+        <rect x="14" y="148" width="94" height="54" rx="10" fill="rgba(16,185,129,0.12)" stroke="#10b981" stroke-width="1.5"/>
+        <text x="61" y="171" fill="currentColor" font-size="12" font-weight="700" text-anchor="middle">未来/目标 x_g</text>
+        <text x="61" y="189" fill="#94a3b8" font-size="10.5" text-anchor="middle">下一帧 / 目标态</text>
+
+        <line x1="108" y1="51" x2="152" y2="51" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrC)"/>
+        <line x1="108" y1="175" x2="152" y2="175" stroke="#10b981" stroke-width="2" marker-end="url(#arrG)"/>
+
+        <rect x="158" y="28" width="92" height="46" rx="10" fill="rgba(129,140,248,0.18)" stroke="#818cf8" stroke-width="1.5"/>
+        <text x="204" y="48" fill="currentColor" font-size="12" font-weight="700" text-anchor="middle">Encoder E_θ</text>
+        <text x="204" y="64" fill="#f59e0b" font-size="10" text-anchor="middle">+ SADL 防坍缩</text>
+
+        <rect x="158" y="152" width="92" height="46" rx="10" fill="rgba(129,140,248,0.18)" stroke="#818cf8" stroke-width="1.5"/>
+        <text x="204" y="172" fill="currentColor" font-size="12" font-weight="700" text-anchor="middle">Encoder E_θ</text>
+        <text x="204" y="188" fill="#94a3b8" font-size="10" text-anchor="middle">共享权重</text>
+
+        <line x1="250" y1="51" x2="296" y2="85" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrC)"/>
+        <line x1="250" y1="175" x2="296" y2="142" stroke="#10b981" stroke-width="2" marker-end="url(#arrG)"/>
+
+        <rect x="302" y="68" width="164" height="92" rx="12" fill="rgba(56,189,248,0.14)" stroke="#38bdf8" stroke-width="2"/>
+        <text x="384" y="92" fill="#38bdf8" font-size="13" font-weight="800" text-anchor="middle">抽象潜空间 (Latent)</text>
+        <text x="384" y="113" fill="currentColor" font-size="11.5" text-anchor="middle">前向: (z_t, a_t) → ẑ_{t+1}</text>
+        <text x="384" y="131" fill="#10b981" font-size="11.5" font-weight="700" text-anchor="middle">意图: (z_g − z_t) → a_t</text>
+        <text x="384" y="149" fill="#f59e0b" font-size="10.5" text-anchor="middle">SIGReg + SADL 几何护航</text>
+
+        <text x="240" y="218" fill="#94a3b8" font-size="11" text-anchor="middle">✓ 不重建任何像素 · 只学物理因果与意图 · 极小参数即可闭环</text>
+      </svg>
+    `
+  },
+  llm: {
+    title: 'LLM / VLA：离散 Token 自回归范式',
+    quote: '社区核心反思：“为什么当前 LLM 和多模态模型动辄千亿参数？很大程度上源于离散 Token 自回归架构本身的结构性冗余。”',
+    bullets: [
+      '<strong>预测对象：</strong>把文字、图像甚至机械臂关节角全离散成 Token，逐个预测下一个 Token 的概率分布。',
+      '<strong>根本缺陷：</strong>离散 Token 强迫模型用千亿参数死记硬背海量表层统计规律，却没有连续物理时空表征与因果推演能力。',
+      '<strong>具身瓶颈：</strong>主流 VLA（如 OpenVLA / π0 等）动辄 3B–7B+ 参数，高度依赖预训练底座与海量真机遥操数据，端侧部署昂贵。',
+      '<strong>与 JEPA 的关系：</strong>社区前沿共识倾向于“并非完全抛弃 LLM，而是当多模态 JEPA 潜空间打通后，LLM 的语言能力可以极轻量化地作为表达接口复用”（类似 VL-JEPA 思路）。'
+    ],
+    svg: `
+      <svg viewBox="0 0 480 230" width="100%" height="225">
+        <defs>
+          <marker id="arrA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/>
+          </marker>
+        </defs>
+        <rect x="18" y="64" width="110" height="72" rx="10" fill="rgba(245,158,11,0.12)" stroke="#f59e0b" stroke-width="1.5"/>
+        <text x="73" y="92" fill="currentColor" font-size="12" font-weight="700" text-anchor="middle">离散 Token 序列</text>
+        <text x="73" y="112" fill="#94a3b8" font-size="10.5" text-anchor="middle">[img][txt][act]...</text>
+
+        <line x1="128" y1="100" x2="174" y2="100" stroke="#f59e0b" stroke-width="2" marker-end="url(#arrA)"/>
+
+        <rect x="180" y="34" width="144" height="132" rx="14" fill="rgba(244,63,94,0.12)" stroke="#f43f5e" stroke-width="2"/>
+        <text x="252" y="76" fill="#f43f5e" font-size="14" font-weight="800" text-anchor="middle">7B ~ 1T 参数</text>
+        <text x="252" y="100" fill="currentColor" font-size="12" text-anchor="middle">巨型 Transformer</text>
+        <text x="252" y="122" fill="#94a3b8" font-size="10.5" text-anchor="middle">硬背表层相关性</text>
+        <text x="252" y="142" fill="#94a3b8" font-size="10.5" text-anchor="middle">缺乏内在物理世界模型</text>
+
+        <line x1="324" y1="100" x2="366" y2="100" stroke="#f59e0b" stroke-width="2" marker-end="url(#arrA)"/>
+
+        <rect x="372" y="64" width="92" height="72" rx="10" fill="rgba(245,158,11,0.12)" stroke="#f59e0b" stroke-width="1.5"/>
+        <text x="418" y="93" fill="currentColor" font-size="12" font-weight="700" text-anchor="middle">Next Token</text>
+        <text x="418" y="113" fill="#94a3b8" font-size="10.5" text-anchor="middle">逐词/逐动作吐出</text>
+
+        <text x="240" y="206" fill="#f43f5e" font-size="11" text-anchor="middle">✗ 算力黑洞 · 累积误差漂移 · 少样本 OOD 物理泛化弱</text>
+      </svg>
+    `
+  },
+  gen: {
+    title: '视频生成世界模型：像素级扩散 / 重建范式',
+    quote: 'LeCun：“预测真实世界视频里的每一个像素，就像预测每一片落叶的轨迹——纯属浪费算力。”',
+    bullets: [
+      '<strong>预测对象：</strong>给定当前画面和动作，用 Diffusion / DiT 生成下一秒的完整高清视频像素帧。',
+      '<strong>算力错配：</strong>模型把 90% 的容量花在渲染光照、纹理、阴影、镜头畸变等不可预测且与控制无关的细节上。',
+      '<strong>实时性差：</strong>生成几秒视频需要数秒乃至数十秒，根本无法给高频控制（20–50Hz）的机器人做在线闭环。',
+      '<strong>优势与定位：</strong>适合影视创作、仿真数据合成（如生成训练视频），但作为实时智能体的“大脑世界模型”太重了。'
+    ],
+    svg: `
+      <svg viewBox="0 0 480 230" width="100%" height="225">
+        <defs>
+          <marker id="arrV" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#818cf8"/>
+          </marker>
+        </defs>
+        <rect x="16" y="64" width="96" height="72" rx="10" fill="rgba(129,140,248,0.12)" stroke="#818cf8" stroke-width="1.5"/>
+        <text x="64" y="94" fill="currentColor" font-size="12" font-weight="700" text-anchor="middle">当前像素帧</text>
+        <text x="64" y="114" fill="#94a3b8" font-size="10.5" text-anchor="middle">+ 动作条件</text>
+
+        <line x1="112" y1="100" x2="152" y2="100" stroke="#818cf8" stroke-width="2" marker-end="url(#arrV)"/>
+
+        <rect x="158" y="42" width="150" height="116" rx="14" fill="rgba(129,140,248,0.15)" stroke="#818cf8" stroke-width="2"/>
+        <text x="233" y="78" fill="#818cf8" font-size="13" font-weight="800" text-anchor="middle">VAE + DiT 扩散去噪</text>
+        <text x="233" y="102" fill="currentColor" font-size="11.5" text-anchor="middle">数十步迭代去噪</text>
+        <text x="233" y="124" fill="#f59e0b" font-size="10.5" text-anchor="middle">90% 算力耗在背景纹理</text>
+        <text x="233" y="142" fill="#94a3b8" font-size="10.5" text-anchor="middle">物理一致性常出现幻觉</text>
+
+        <line x1="308" y1="100" x2="348" y2="100" stroke="#818cf8" stroke-width="2" marker-end="url(#arrV)"/>
+
+        <rect x="354" y="64" width="110" height="72" rx="10" fill="rgba(129,140,248,0.12)" stroke="#818cf8" stroke-width="1.5"/>
+        <text x="409" y="94" fill="currentColor" font-size="12" font-weight="700" text-anchor="middle">重建像素视频</text>
+        <text x="409" y="114" fill="#94a3b8" font-size="10.5" text-anchor="middle">好看但极慢</text>
+
+        <text x="240" y="206" fill="#f59e0b" font-size="11" text-anchor="middle">△ 适合视觉生成与合成数据 · 但难以作为毫秒级机器人实时大脑</text>
+      </svg>
+    `
+  }
+};
+
+function renderParadigm(key) {
+  const p = paradigms[key];
+  document.getElementById('paradigmSvg').innerHTML = p.svg;
+  document.getElementById('paradigmInfo').innerHTML = `
+    <h3 style="font-size:19px; margin-bottom:8px;">${p.title}</h3>
+    <div style="font-size:13.5px; color:var(--accent-3); padding:8px 12px; background:rgba(245,158,11,0.09); border-radius:10px; border-left:3px solid var(--accent-3);">
+      ${p.quote}
+    </div>
+    <ul class="spec-list">
+      ${p.bullets.map(b => `<li>${b}</li>`).join('')}
+    </ul>
+  `;
+}
+renderParadigm('jepa');
+
+document.getElementById('paradigmTabs').addEventListener('click', (e) => {
+  const btn = e.target.closest('.tab-btn');
+  if (!btn) return;
+  document.querySelectorAll('#paradigmTabs .tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderParadigm(btn.dataset.paradigm);
+});
+
+// ================= SECTION 2: PROJECT ATLAS =================
+const projects = [
+  {
+    id: 'ijepa',
+    date: '2023.01',
+    camp: 'lecun',
+    cats: ['lecun'],
+    title: 'I-JEPA',
+    one: '图像潜空间掩码预测开山之作，抛弃像素重建与手工数据增强。',
+    tags: ['arXiv:2301.08243', 'Meta AI', '图像表征'],
+    problem: 'MAE 重建像素学到的是低层纹理；对比学习（SimCLR/DINO）高度依赖手工图像增强。如何只学高层语义？',
+    method: '把图像切块，用可见块预测被遮挡目标块在 EMA 目标编码器中的抽象特征向量。',
+    impact: '首次在 ImageNet 上证明纯非生成潜空间预测可以学出极强语义表征且训练极快。',
+    limitation: '依然重度依赖 EMA 动量教师编码器 + stop-gradient 来防止表征坍缩。',
+    link: 'https://arxiv.org/abs/2301.08243'
+  },
+  {
+    id: 'vjepa2',
+    date: '2025.06',
+    camp: 'lecun',
+    cats: ['lecun', 'robotics'],
+    title: 'V-JEPA 2 & 2-AC',
+    one: '100 万小时视频预训练 + 动作条件世界模型，首次跑通 JEPA 真机零样本规划。',
+    tags: ['arXiv:2506.09985', 'Meta AI', '视频世界模型'],
+    problem: '如何让 JEPA 理解真实三维物理动力学，并用互联网视频知识迁移到机器人操作？',
+    method: '先在 1M+ 小时视频上做掩码时空潜空间预测，再冻结编码器、用少量机器人轨迹微调动作条件预测器 (V-JEPA 2-AC)。',
+    impact: '证明纯视频自监督世界模型可用于零样本机器人推拿与抓取规划。',
+    limitation: '模型体量庞大、视觉编码器需冻结预训练，且控制时严重依赖高延迟的 CEM 轨迹搜索。',
+    link: 'https://arxiv.org/abs/2506.09985'
+  },
+  {
+    id: 'lejepa',
+    date: '2025.11',
+    camp: 'lecun',
+    cats: ['lecun'],
+    title: 'LeJEPA & SIGReg',
+    one: 'LeCun 与 Balestriero 给出可证明的数学底座：50 行代码干掉 EMA 与启发式炼丹。',
+    tags: ['arXiv:2511.08544', 'SIGReg', '理论基石'],
+    problem: '所有自监督/JEPA 都靠 EMA、stop-grad、非对称结构防坍缩，缺乏统一且可证明的数学目标。',
+    method: '基于 Cramér–Wold 定理提出 SIGReg（Sketched Isotropic Gaussian Regularization）：通过随机一维投影把高维潜分布推向各向同性高斯分布 N(0, I)。',
+    impact: '线性复杂度、无需 EMA/教师网络、超参极少，为后续端到端极简 JEPA 铺平数学道路。',
+    limitation: '单独放在投影头末端时，在复杂端到端动力学世界模型里仍会被 BatchNorm 绕过（被 SADL 揭示）。',
+    link: 'https://arxiv.org/abs/2511.08544'
+  },
+  {
+    id: 'vljepa',
+    date: '2025.12',
+    camp: 'lecun',
+    cats: ['lecun'],
+    title: 'VL-JEPA',
+    one: '把 JEPA 带入视觉-语言多模态：预测连续语义向量而非逐词自回归，解码量骤降 2.85×。',
+    tags: ['arXiv:2512.10942', '多模态', '非自回归'],
+    problem: '传统 VLM 必须把视觉塞进庞大 LLM 逐个吐 Token，推理慢且参数冗余严重。',
+    method: '在连续嵌入空间直接预测目标文本的语义表征，仅在确实需要输出人类可读文本时才按需唤醒轻量解码器。',
+    impact: '同等效果下可训练参数减半，验证了“连续潜空间统一多模态”对抗巨型 VLM 的可行性。',
+    limitation: '与 2026.12 社区热议的“几十M 端侧跨模态互促”高度呼应，但仍处于多模态融合早期阶段。',
+    link: 'https://arxiv.org/abs/2512.10942'
+  },
+  {
+    id: 'vjepa21',
+    date: '2026.03',
+    camp: 'lecun',
+    cats: ['lecun', 'robotics'],
+    title: 'V-JEPA 2.1',
+    one: '引入稠密时空预测损失与深度自监督，解锁单目深度、点追踪与精细具身操控特征。',
+    tags: ['arXiv:2603.14482', 'Dense Features', '空间直觉'],
+    problem: 'V-JEPA 2 更擅长全局语义，但在精细机器人操作所需的局部空间几何（深度、接触边界）上不够锐利。',
+    method: '对所有时空 Patch Token 施加稠密预测损失 + 多层深度自监督 + 多模态 Tokenizer。',
+    impact: '大幅提升精细视觉定位与机器人动作控制的空间直觉。',
+    limitation: '仍属重型预训练视频基座路线，尚未解决轻量化端到端与免搜索控制。',
+    link: 'https://arxiv.org/abs/2603.14482'
+  },
+  {
+    id: 'lewm',
+    date: '2026.03',
+    camp: 'lecun',
+    cats: ['lecun', 'robotics'],
+    title: 'LeWorldModel (LeWM)',
+    one: '首个仅靠“双损失”从像素端到端稳训的 15M 极简 JEPA 世界模型，单卡几小时训完！',
+    tags: ['arXiv:2603.19312', '~15M 参数', 'SIGReg 落地'],
+    problem: '此前像素级 JEPA 世界模型要么冻结预训练编码器，要么堆 6–7 个正则项依然频频坍缩。',
+    method: '极简双网络（Encoder + Predictor）+ 极简双损失：L = Next-Embedding Prediction + λ·SIGReg(z)。零 EMA、零 stop-grad。',
+    impact: '仅 ~15M 参数，规划比大模型快 48×，能用“违背预期”检测物理反常现象（如重力失效）。',
+    limitation: '① 控制仍需 CEM 在线搜索；② 多随机种子下仍有 ~50% 概率出现编码器隐性坍缩。这正好成了孙俊涵切入的两大靶子！',
+    link: 'https://arxiv.org/abs/2603.19312'
+  },
+  {
+    id: 'amilabs',
+    date: '2026 Early',
+    camp: 'lecun',
+    cats: ['lecun', 'robotics'],
+    title: 'AMI Labs（$1.03B 融资）',
+    one: 'LeCun 离开 Meta 日常岗位创立世界模型独角兽，获 Nvidia/三星/贝佐斯等超 10 亿美元押注。',
+    tags: ['巴黎', '$1.03B 融资', '产业风向标'],
+    problem: '资本与算力此前几乎 100% 押注在自回归 LLM，物理世界智能与持久记忆缺少产业级载体。',
+    method: '全面商业化 JEPA / H-JEPA / 反事实世界模型，主攻工业自动化、机器人、医疗与端侧设备控制。',
+    impact: '把 JEPA 从“学术路线之争”正式推向“十亿美元级资本与产业主战场”。',
+    limitation: '产业落地急需“训得稳、控得快、小参数强泛化”的工程范式。',
+    link: 'https://amilabs.xyz'
+  },
+  {
+    id: 'intact',
+    date: '2026.07',
+    camp: 'zju',
+    cats: ['zju', 'robotics'],
+    title: 'INTACT (孙俊涵 · ZJU)',
+    one: '同构意图-动作学习：彻底干掉世界模型的 CEM 搜索，规划提速 300×（1.48s → 3ms）！',
+    tags: ['arXiv:2607.26056', 'zju3dv/INTACT-JEPA', '无搜索控制'],
+    problem: 'JEPA 世界模型擅长前向预测，但部署控制时做逆问题求解必须跑 CEM/MPPI 采样数千条轨迹，耗时 ~1.5 秒。',
+    method: '将同一动作同时配对局部变化意图 (z_{t+1}−z_t) 与目标部署意图 (sg(z_g)−z_t)，用共享参数的 4-slot 同构图算子直接把视觉目标映射成动作块。',
+    impact: 'Direct 模式 2.9–5.5ms 推理、95%+ 成功率，并在 AgileX Piper 双臂真机完成零样本/强迁移验证。',
+    limitation: '从零端到端训练复杂任务时，仍会遭遇与 LeWM 相同的随机种子表征坍缩瓶颈。',
+    link: 'https://github.com/zju3dv/INTACT-JEPA'
+  },
+  {
+    id: 'sadl',
+    date: '2026.11',
+    camp: 'zju',
+    cats: ['zju', 'robotics'],
+    title: 'SADL (孙俊涵 · ZJU)',
+    one: '揭示供需几何坍缩真相，零新增参数把 JEPA 坍缩率从 50% 压到 0%，获 LeCun 点赞“Nice”！',
+    tags: ['arXiv:2611.21596', 'zju3dv/SADL', 'LeCun 点赞'],
+    problem: '为什么加了 SIGReg/VICReg 还是会坍缩？因为 BatchNorm 投影头会切掉共享分量并放大微小噪声，在投影端“假装满足正则”，掩盖了上游编码器的彻底死亡。',
+    method: '提出 Supply And Demand Loss：实时对比投影端需求容量 q 与编码器供给容量 k，仅在 k < q 时对编码器施加单边对数平方惩罚，零额外网络与参数。',
+    impact: 'LeWM 与 INTACT 的跨种子坍缩率 50% → 0%，有效秩提升 3.4×–6.4×，单 Epoch 后预测误差暴降，且对损失权重跨越多个数量级不敏感。',
+    limitation: '已为“无预训练、无冻结编码器、小模型从零稳训”扫清了最后一道稳定性障碍！',
+    link: 'https://github.com/zju3dv/SADL'
+  },
+  {
+    id: 'nextweek',
+    date: '2026.12 (下周!)',
+    camp: 'rumor',
+    cats: ['zju', 'robotics'],
+    title: '🔥 神秘新作：18M 零样本真机 & 端侧多模态',
+    one: '社区前瞻引爆点：18M 模型、no pretrain/frozen、无轨迹优化、10+ Sim 轨迹真机抓空中方块！',
+    tags: ['待发布', '18M 参数', 'Zero-Shot Sim2Real', 'JEPA Solved?'],
+    problem: '终极挑战：不靠任何预训练大模型、不用语言、不用在线轨迹搜索，极小 JEPA 能否只靠十几条仿真轨迹实现跨构型真机 Zero-Shot + OOD 空间外推，并延伸到几十M 端侧多模态？',
+    method: '【推演中】大概率融合了 LeWM 极简基座 + SADL 供需无坍缩 + INTACT 2.0 同构意图 + 抗纹理干扰的物理因果/跨模态互促表征（详见下方刑侦推理板）。',
+    impact: '若下周论文与复现代码证实所述效果，将直接动摇“7B VLA + 海量遥操”与“巨型自回归多模态”的行业默认共识。',
+    limitation: '⚠️ 目前基于社区流传的前瞻演示与技术讨论整理，尚未公开论文全文与消融实验，建议用下方 6 项硬指标第一时间核验！',
+    link: 'https://davidsunok.github.io/'
+  }
+];
+
+let selectedProjId = 'sadl';
+
+function renderAtlas(filter = 'all') {
+  const grid = document.getElementById('atlasGrid');
+  const list = projects.filter(p => filter === 'all' || p.cats.includes(filter));
+  if (!list.find(p => p.id === selectedProjId) && list.length) {
+    selectedProjId = list[list.length - 1].id;
+  }
+  grid.innerHTML = list.map(p => `
+    <div class="proj-card ${p.camp} ${p.id === selectedProjId ? 'selected' : ''}" data-id="${p.id}">
+      <div class="proj-head">
+        <span>${p.date}</span>
+        <span>${p.camp === 'lecun' ? '🔵 LeCun / Meta' : p.camp === 'zju' ? '🟠 浙大 孙俊涵' : '🔴 爆发前夜线索'}</span>
+      </div>
+      <div class="proj-title">${p.title}</div>
+      <div class="proj-one">${p.one}</div>
+      <div class="proj-tags">
+        ${p.tags.map(t => `<span class="mini-tag">${t}</span>`).join('')}
+      </div>
+    </div>
+  `).join('');
+  renderAtlasDetail(selectedProjId);
+}
+
+function renderAtlasDetail(id) {
+  const p = projects.find(x => x.id === id);
+  if (!p) return;
+  document.getElementById('atlasDetail').innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+      <div>
+        <span class="badge ${p.camp === 'zju' ? 'hot' : p.camp === 'rumor' ? 'rose' : 'blue'}">${p.date}</span>
+        <h3 style="font-size:21px; margin-top:6px;">${p.title}</h3>
+      </div>
+      <a href="${p.link}" target="_blank" rel="noopener" class="tab-btn active" style="text-decoration:none;">🔗 查看论文 / 主页 ↗</a>
+    </div>
+    <div class="detail-grid">
+      <div class="detail-box"><h4>🎯 针对的核心问题</h4>${p.problem}</div>
+      <div class="detail-box"><h4>⚙️ 关键机制 / 创新点</h4>${p.method}</div>
+      <div class="detail-box"><h4>📈 突破与量化影响</h4>${p.impact}</div>
+      <div class="detail-box"><h4>🧩 遗留问题 / 下一步接口</h4>${p.limitation}</div>
+    </div>
+  `;
+}
+
+document.getElementById('atlasGrid').addEventListener('click', (e) => {
+  const card = e.target.closest('.proj-card');
+  if (!card) return;
+  selectedProjId = card.dataset.id;
+  document.querySelectorAll('.proj-card').forEach(c => c.classList.toggle('selected', c.dataset.id === selectedProjId));
+  renderAtlasDetail(selectedProjId);
+});
+
+document.getElementById('atlasFilter').addEventListener('click', (e) => {
+  const btn = e.target.closest('.tab-btn');
+  if (!btn) return;
+  document.querySelectorAll('#atlasFilter .tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderAtlas(btn.dataset.filter);
+});
+renderAtlas('all');
+
+// ================= SECTION 3: LAB A (SADL SIMULATOR) =================
+let sadlEnabled = true;
+const qSlider = document.getElementById('qSlider');
+const kSlider = document.getElementById('kSlider');
+const sadlToggle = document.getElementById('sadlToggle');
+
+function updateSadlLab() {
+  const q = parseFloat(qSlider.value);
+  const k = parseFloat(kSlider.value);
+  const eps = 1e-3;
+  document.getElementById('qVal').textContent = q.toFixed(2);
+  document.getElementById('kVal').textContent = k.toFixed(2);
+
+  const deficit = q - k;
+  const rawDiff = Math.max(0, Math.log(q + eps) - Math.log(k + eps));
+  const loss = sadlEnabled ? rawDiff * rawDiff : 0;
+
+  document.getElementById('gapVal').textContent = deficit > 0 ? `+${deficit.toFixed(2)}` : `${deficit.toFixed(2)}`;
+  document.getElementById('gapVal').style.color = deficit > 0 ? 'var(--accent-rose)' : 'var(--accent-green)';
+  document.getElementById('lossVal').textContent = loss.toFixed(3);
+  document.getElementById('lossVal').style.color = loss > 0.01 ? 'var(--accent-rose)' : 'var(--accent-green)';
+
+  const healthEl = document.getElementById('healthVal');
+  const stateEl = document.getElementById('sadlStateText');
+
+  let statusColor = '#10b981';
+  if (deficit <= 0) {
+    healthEl.textContent = '供给充足 · 零干扰';
+    healthEl.style.color = 'var(--accent-green)';
+    stateEl.textContent = 'k ≥ q：SADL 自动静默，不施加额外约束';
+  } else if (sadlEnabled) {
+    healthEl.textContent = '单边惩罚激活 · 拉起有效秩';
+    healthEl.style.color = 'var(--accent)';
+    stateEl.textContent = 'k < q：直接向 Encoder 注入梯度，阻断表征坍缩';
+    statusColor = '#38bdf8';
+  } else {
+    healthEl.textContent = '⚠️ 隐性坍缩风险！';
+    healthEl.style.color = 'var(--accent-rose)';
+    stateEl.textContent = '无 SADL：BatchNorm 投影头放大噪声掩盖上游萎缩';
+    statusColor = '#f43f5e';
+  }
+
+  const kBar = Math.min(180, (k / 2.5) * 180);
+  const qBar = Math.min(180, (q / 2.5) * 180);
+  const arrowBack = (deficit > 0 && sadlEnabled)
+    ? `<path d="M 325 112 Q 225 142 125 112" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="5,3" marker-end="url(#arrBack)"/>
+       <text x="225" y="136" fill="#38bdf8" font-size="11" font-weight="700" text-anchor="middle">SADL 直接反传供给梯度到 Encoder (L=${loss.toFixed(2)})</text>`
+    : (deficit > 0 && !sadlEnabled)
+    ? `<text x="225" y="134" fill="#f43f5e" font-size="11" font-weight="700" text-anchor="middle">⚠️ 投影端 BN 虚构方差，Encoder H 正在悄悄坍缩为常数！</text>`
+    : `<text x="225" y="134" fill="#10b981" font-size="11" font-weight="700" text-anchor="middle">✓ Supply ≥ Demand：编码器特征丰富，SADL 保持静默 (L=0)</text>`;
+
+  document.getElementById('sadlSvg').innerHTML = `
+    <svg viewBox="0 0 450 148" width="100%" height="145">
+      <defs>
+        <marker id="arrBack" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+        </marker>
+      </defs>
+      <text x="24" y="24" fill="#94a3b8" font-size="11.5" font-weight="700">Encoder 供给容量 k = ${k.toFixed(2)}</text>
+      <rect x="24" y="32" width="180" height="20" rx="6" fill="rgba(148,163,184,0.14)"/>
+      <rect x="24" y="32" width="${kBar}" height="20" rx="6" fill="${deficit > 0 && !sadlEnabled ? '#f43f5e' : '#f59e0b'}"/>
+
+      <text x="244" y="24" fill="#94a3b8" font-size="11.5" font-weight="700">Projector 需求容量 q = ${q.toFixed(2)}</text>
+      <rect x="244" y="32" width="180" height="20" rx="6" fill="rgba(148,163,184,0.14)"/>
+      <rect x="244" y="32" width="${qBar}" height="20" rx="6" fill="#38bdf8"/>
+
+      <rect x="54" y="68" width="120" height="36" rx="8" fill="rgba(245,158,11,0.12)" stroke="${statusColor}" stroke-width="1.5"/>
+      <text x="114" y="90" fill="currentColor" font-size="12" font-weight="700" text-anchor="middle">Encoder H</text>
+
+      <line x1="174" y1="86" x2="274" y2="86" stroke="#94a3b8" stroke-width="1.8"/>
+      <text x="224" y="80" fill="#94a3b8" font-size="10" text-anchor="middle">BN Projector P_φ</text>
+
+      <rect x="276" y="68" width="120" height="36" rx="8" fill="rgba(56,189,248,0.12)" stroke="#38bdf8" stroke-width="1.5"/>
+      <text x="336" y="90" fill="currentColor" font-size="12" font-weight="700" text-anchor="middle">Endpoint Z</text>
+
+      ${arrowBack}
+    </svg>
+  `;
+}
+
+qSlider.addEventListener('input', updateSadlLab);
+kSlider.addEventListener('input', updateSadlLab);
+sadlToggle.addEventListener('click', () => {
+  sadlEnabled = !sadlEnabled;
+  sadlToggle.classList.toggle('active', sadlEnabled);
+  sadlToggle.textContent = sadlEnabled ? '✅ 已开启 SADL 单边供给正则' : '❌ 已关闭 SADL（仅靠末端正则）';
+  updateSadlLab();
+});
+updateSadlLab();
+
+// ================= SECTION 3: LAB B (INTACT VS CEM) =================
+function renderControlMode(mode) {
+  if (mode === 'intact') {
+    document.getElementById('controlSvg').innerHTML = `
+      <svg viewBox="0 0 460 220" width="100%" height="215">
+        <defs>
+          <marker id="arrI" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981"/>
+          </marker>
+        </defs>
+        <rect x="16" y="34" width="90" height="44" rx="9" fill="rgba(56,189,248,0.14)" stroke="#38bdf8"/>
+        <text x="61" y="60" fill="currentColor" font-size="12" font-weight="700" text-anchor="middle">当前潜态 z_t</text>
+
+        <rect x="16" y="128" width="90" height="44" rx="9" fill="rgba(16,185,129,0.14)" stroke="#10b981"/>
+        <text x="61" y="154" fill="currentColor" font-size="12" font-weight="700" text-anchor="middle">目标潜态 z_g</text>
+
+        <line x1="106" y1="56" x2="152" y2="94" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrI)"/>
+        <line x1="106" y1="150" x2="152" y2="112" stroke="#10b981" stroke-width="2" marker-end="url(#arrI)"/>
+
+        <rect x="156" y="66" width="146" height="74" rx="12" fill="rgba(16,185,129,0.15)" stroke="#10b981" stroke-width="2"/>
+        <text x="229" y="92" fill="#10b981" font-size="12.5" font-weight="800" text-anchor="middle">同构意图-动作算子</text>
+        <text x="229" y="112" fill="currentColor" font-size="11.5" text-anchor="middle">Δz = sg(z_g) − z_t</text>
+        <text x="229" y="129" fill="#94a3b8" font-size="10" text-anchor="middle">4-slot 共享语法 · 单次前向</text>
+
+        <line x1="302" y1="103" x2="342" y2="103" stroke="#10b981" stroke-width="2.5" marker-end="url(#arrI)"/>
+
+        <rect x="348" y="68" width="98" height="70" rx="12" fill="rgba(56,189,248,0.18)" stroke="#38bdf8" stroke-width="2"/>
+        <text x="397" y="96" fill="#38bdf8" font-size="13" font-weight="800" text-anchor="middle">动作块 a_t</text>
+        <text x="397" y="116" fill="#10b981" font-size="12" font-weight="700" text-anchor="middle">2.9 ~ 5.5 ms</text>
+        <text x="397" y="131" fill="#94a3b8" font-size="10" text-anchor="middle">无轨迹优化!</text>
+
+        <text x="230" y="204" fill="#10b981" font-size="11.5" font-weight="700" text-anchor="middle">✓ 直接把“想让世界怎么变（意图）”翻译成“机械臂怎么动（动作）”</text>
+      </svg>
+    `;
+    document.getElementById('controlNote').innerHTML = `
+      <h4>💡 为什么这正好解释了前瞻线索里的“这就是意图”与“甚至轨迹优化也没有”？</h4>
+      训练期每个动作都同时学两件事：<strong>局部物理规律</strong>（动作 <i>a</i><sub>t</sub> 导致了 <i>z</i><sub>t+1</sub> − <i>z</i><sub>t</sub>）和<strong>目标意图规律</strong>（为了走向 <i>z</i><sub>g</sub> − <i>z</i><sub>t</sub> 应该出什么 <i>a</i><sub>t</sub>）。因为两者在 4-slot 算子里结构完全同构，学到的物理动力学可以无缝迁移为<strong>毫秒级直出策略</strong>！
+    `;
+  } else {
+    document.getElementById('controlSvg').innerHTML = `
+      <svg viewBox="0 0 460 220" width="100%" height="215">
+        <defs>
+          <marker id="arrR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/>
+          </marker>
+        </defs>
+        <rect x="14" y="68" width="84" height="66" rx="9" fill="rgba(245,158,11,0.12)" stroke="#f59e0b"/>
+        <text x="56" y="96" fill="currentColor" font-size="11.5" font-weight="700" text-anchor="middle">随机采样</text>
+        <text x="56" y="115" fill="#f43f5e" font-size="11" font-weight="700" text-anchor="middle">9,000 条轨迹</text>
+
+        <line x1="98" y1="101" x2="132" y2="101" stroke="#f59e0b" stroke-width="2" marker-end="url(#arrR)"/>
+
+        <rect x="138" y="48" width="166" height="106" rx="12" fill="rgba(244,63,94,0.12)" stroke="#f43f5e" stroke-width="1.8"/>
+        <text x="221" y="76" fill="#f43f5e" font-size="12.5" font-weight="800" text-anchor="middle">CEM / MPPI 迭代循环</text>
+        <text x="221" y="98" fill="currentColor" font-size="11" text-anchor="middle">逐条 Rollout 前向预测 ẑ</text>
+        <text x="221" y="118" fill="currentColor" font-size="11" text-anchor="middle">计算 ||ẑ − z_g|| 打分筛选</text>
+        <text x="221" y="138" fill="#f59e0b" font-size="10.5" text-anchor="middle">反复迭代 10~30 轮...</text>
+
+        <line x1="304" y1="101" x2="342" y2="101" stroke="#f59e0b" stroke-width="2" marker-end="url(#arrR)"/>
+
+        <rect x="348" y="68" width="98" height="66" rx="12" fill="rgba(244,63,94,0.14)" stroke="#f43f5e"/>
+        <text x="397" y="96" fill="currentColor" font-size="12" font-weight="700" text-anchor="middle">选出最优 a_t</text>
+        <text x="397" y="116" fill="#f43f5e" font-size="12.5" font-weight="800" text-anchor="middle">~1,480 ms</text>
+
+        <text x="230" y="204" fill="#f43f5e" font-size="11.5" font-weight="700" text-anchor="middle">✗ 世界模型只当“裁判”不当“选手”，高频真机控制极易卡顿</text>
+      </svg>
+    `;
+    document.getElementById('controlNote').innerHTML = `
+      <h4>🐢 为什么传统 JEPA 控制体验差？</h4>
+      V-JEPA 2-AC 与 LeWM 本身只回答“我做动作 A 会发生什么”，不回答“要达成目标该做什么”。因此只能把世界模型当打分器，用 CEM 暴力试错几千次，延迟高达 ~1.5 秒，且高维双臂/人形空间采样极易陷入局部最优。
+    `;
+  }
+}
+renderControlMode('intact');
+
+document.getElementById('controlModeTabs').addEventListener('click', (e) => {
+  const btn = e.target.closest('.tab-btn');
+  if (!btn) return;
+  document.querySelectorAll('#controlModeTabs .tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderControlMode(btn.dataset.mode);
+});
+
+// ================= SECTION 4: DETECTIVE BOARD =================
+const clues = [
+  {
+    id: 'c1',
+    quote: '“model 18M” / “noagent nopretrain nofrozen 甚至轨迹优化也没有”',
+    source: '2026.12 具身前瞻动态 · 架构与参数线索',
+    hypos: ['h1', 'h2']
+  },
+  {
+    id: 'c2',
+    quote: '“他只见过 robotwin 的 handoverblock 专家轨迹” / “sim里面 10条以上就行” / “真机 zero shot”',
+    source: '2026.12 具身前瞻动态 · 数据与泛化线索',
+    hypos: ['h2', 'h3']
+  },
+  {
+    id: 'c3',
+    quote: '“sim2real 的，他从来没见过 sim 里面方块改位置过，更别说方块在空中” / “这就是意图”',
+    source: '2026.12 具身前瞻动态 · 数据与泛化线索',
+    hypos: ['h1', 'h3']
+  },
+  {
+    id: 'c4',
+    quote: '“轮臂、franka、人形甚至都试过了 / piper 比较垃圾 / 都是 435 / 鱼眼 / 没有语言”',
+    source: '2026.12 具身前瞻动态 · 硬件与多本体线索',
+    hypos: ['h1', 'h2']
+  },
+  {
+    id: 'c5',
+    quote: '“一觉醒来很多人说 jepa completely solved” / “知道为什么 LLM 这么大吗？因为架构是错的”',
+    source: '2026.12.14 社区技术讨论 · 范式反思',
+    hypos: ['h1', 'h4']
+  },
+  {
+    id: 'c6',
+    quote: '“不同模态会彼此促进不同模态的学习” / “我们在训了，几十M，最晚明年手机能跑多模态大模型”',
+    source: '2026.12.14 社区技术讨论 · 多模态演进',
+    hypos: ['h4']
+  }
+];
+
+const hypotheses = [
+  {
+    id: 'h1',
+    conf: '置信度 95% · 核心底座',
+    title: '推演一：「LeWM (15M) + SADL + INTACT 2.0」三位一体终极合体',
+    body: `
+      <p><strong>算一笔参数账就能直接对上暗号：</strong>LeCun 的 LeWorldModel 恰好是 <strong>~15M 参数</strong>，加上 INTACT 的同构意图-动作模块（~3M），总参数正好落在 <strong>18M</strong>！</p>
+      <ul>
+        <li><strong>为什么敢说 <span class="code-inline">nopretrain nofrozen</span>？</strong> 过去从零训视觉编码器 50% 会坍缩，所以大家不得不冻结 DINOv2 或 V-JEPA 2。现在 <strong>SADL (11月刚发)</strong> 把编码器供给坍缩压到了 <strong>0%</strong>，彻底解锁了极小编码器从零端到端训出高有效秩特征！</li>
+        <li><strong>为什么敢说 <span class="code-inline">甚至轨迹优化也没有</span>？</strong> 融合了 <strong>INTACT (7月已发)</strong> 的同构意图算子，不需要 CEM/MPPI，直接单次前向吐动作，所以他说<strong>“这就是意图”</strong>，且轻松适配轮臂/Franka/Piper/人形不同自由度。</li>
+        <li><strong>为什么喊 <span class="code-inline">JEPA completely solved</span>？</strong> 因为 JEPA 过去三大死结（坍缩、慢规划、依赖大预训练）在同一套 18M 极简闭环里一次性全部消除了！</li>
+      </ul>
+    `,
+    clues: ['model 18M', 'nopretrain nofrozen', '无轨迹优化', '这就是意图', '跨多种机械臂']
+  },
+  {
+    id: 'h2',
+    conf: '置信度 85% · 最反直觉的谜题',
+    title: '推演二：抗域偏移的「动作-因果过滤」+ 几何供给约束（解开“10条仿真→真机 Zero-Shot”之谜）',
+    body: `
+      <p><strong>这是所有前瞻线索里最震撼、也最值得深挖的技术谜题：</strong>没有任何预训练视觉底座，只看了 <strong>10+ 条 RoboTwin 仿真轨迹</strong>，换到廉价 D435 / 鱼眼相机真机居然能 <strong>Zero-Shot</strong>？！按常规深度学习直觉，从零训的 CNN/ViT 一定会死记仿真渲染材质，到真机直接失明。</p>
+      <p style="margin-top:6px;"><strong>推测他在架构或训练目标上做了至少一项关键“去表象化”修改：</strong></p>
+      <ul>
+        <li><strong>修改可能 A（动作因果信息瓶颈）：</strong>在 SADL 保证编码器不坍缩的前提下，预测损失只奖励<strong>“与动作引发的时空位移强相关”</strong>的特征。背景纹理、光照色差、D435 噪点对预测 (<i>z</i><sub>t</sub>, <i>a</i><sub>t</sub>) → <i>z</i><sub>t+1</sub> 毫无帮助，被 JEPA 动力学损失天然洗掉，留下纯粹的几何/物体运动表征。</li>
+        <li><strong>修改可能 B（强域随机化 + 空间稠密/相对几何 Token）：</strong>在 10+ 条仿真轨迹上叠加极强的外观/相机畸变增强（覆盖鱼眼与 D435），或者在编码器端引入类似 V-JEPA 2.1 的<strong>局部稠密空间/边缘几何先验</strong>，让 10 条轨迹变成数万组视角与材质不变的局部意图对。</li>
+        <li><strong>修改可能 C（双向循环一致性）：</strong>前向动力学 (<i>z</i><sub>t</sub>, <i>a</i><sub>t</sub>) → <i>ẑ</i><sub>t+1</sub> 与逆向意图 (<i>z</i><sub>t</sub>, <i>ẑ</i><sub>t+1</sub>) → <i>â</i><sub>t</sub> 强耦合闭环，迫使潜空间只保留“可被动作改变且能反推动作”的最小充分物理统计量（Minimal Sufficient Representation）。</li>
+      </ul>
+    `,
+    clues: ['10+ Sim 轨迹', '真机 Zero-Shot', 'D435 & 鱼眼', 'no pretrain']
+  },
+  {
+    id: 'h3',
+    conf: '置信度 80% · OOD 外推机制',
+    title: '推演三：各向同性高斯意图流形的「线性向量外推」（为什么没见过“方块在空中”也能抓？）',
+    body: `
+      <p>传统模仿学习（ACT / Diffusion Policy / VLA）本质是在记 <strong>状态→动作的条件分布</strong>。一旦方块被人工拿到空中（仿真从未出现过），视觉分布跳出训练流形，策略立刻乱动或卡死。</p>
+      <ul>
+        <li><strong>JEPA + SIGReg + SADL 的几何奇迹：</strong>SIGReg 把潜空间压成规整的<strong>各向同性高斯球体</strong>，SADL 保住了编码器的满秩几何结构。在这个规整的连续流形上，三维空间里的物体平移近似对应潜空间里的<strong>线性向量平移</strong>！</li>
+        <li><strong>相对意图差分 Δ<i>z</i> = <i>z</i><sub>g</sub> − <i>z</i><sub>t</sub> 的泛化力：</strong>INTACT 吃的不是绝对画面，而是“当前态与目标态的潜空间方向差”。哪怕方块从未在空中出现过，只要编码器认出方块和机械爪的相对空间偏移方向，意图向量 Δ<i>z</i> 依然指向正确的逼近方向——实现惊人的 <strong>Out-of-Distribution 组合外推</strong>！</li>
+      </ul>
+    `,
+    clues: ['从未见过方块改位置', '更别说方块在空中', '这就是意图']
+  },
+  {
+    id: 'h4',
+    conf: '置信度 75% · 更大野心（多模态跃迁）',
+    title: '推演四：把「视觉-动作 JEPA」泛化为「多模态互促 JEPA」（几十M 端侧多模态大模型）',
+    body: `
+      <p>注意演进脉络：从 <strong>18M 具身机器人零样本真机演示</strong>，迅速延伸到关于 <strong>“LLM 架构冗余”、“不同模态彼此促进学习”以及“几十M 端侧手机多模态模型”</strong> 的密集讨论！</p>
+      <ul>
+        <li><strong>为什么机器人 JEPA 的成功让他敢直接冲“几十M 多模态”？</strong> 因为在数学上，<strong>机器人动作 <i>a</i><sub>t</sub> 本质上只是另一种模态！</strong></li>
+        <li><strong>跨模态互促（Cross-Modal Mutual Bootstrapping）：</strong>单模态自监督容易学到捷径噪声，但当你把 <strong>视觉、语音、文本、动作/本体感觉</strong> 全部映射到同一个由 <strong>SIGReg + SADL</strong> 护航的共享潜空间，让模态 A 去预测模态 B 的抽象嵌入（类似 VL-JEPA 泛化到全模态），<strong>只有跨模态共同指向的真实世界概念才能留存</strong>！</li>
+        <li><strong>消灭百亿参数冗余：</strong>不再用千亿参数背诵每个词元和像素细节，而是在几十M 潜空间完成跨模态理解与世界推演，需要说话时再外挂轻量级 LLM/解码头——这正是他说的<em>“多模态解决后，LLM 的很多东西都能用上了”</em>。</li>
+      </ul>
+    `,
+    clues: ['架构错了才这么大', '不同模态彼此促进', '几十M 端侧部署', '明年手机能跑', 'AMI 来了']
+  }
+];
+
+let activeClueId = null;
+
+function renderDetective() {
+  const clueList = document.getElementById('clueList');
+  clueList.innerHTML = clues.map(c => `
+    <div class="clue-item ${activeClueId === c.id ? 'active' : ''}" data-cid="${c.id}">
+      <div class="clue-quote">${c.quote}</div>
+      <div class="clue-meta">
+        <span>${c.source}</span>
+        <span style="color:var(--accent-3);">关联 ${c.hypos.length} 条推演 →</span>
+      </div>
+    </div>
+  `).join('');
+
+  const activeClue = clues.find(c => c.id === activeClueId);
+  const hypoStack = document.getElementById('hypoStack');
+  hypoStack.innerHTML = hypotheses.map(h => {
+    const isHit = activeClue && activeClue.hypos.includes(h.id);
+    const isDim = activeClue && !isHit;
+    return `
+      <div class="hypo-card ${isHit ? 'highlighted' : ''} ${isDim ? 'dimmed' : ''}">
+        <div class="hypo-top">
+          <span class="conf-badge">${h.conf}</span>
+          ${isHit ? '<span class="badge hot">⚡ 与选中线索强关联</span>' : ''}
+        </div>
+        <h3>${h.title}</h3>
+        <div class="hypo-body">${h.body}</div>
+        <div class="evidence-pills">
+          ${h.clues.map(t => `<span class="ev-pill">证据: ${t}</span>`).join('')}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+document.getElementById('clueList').addEventListener('click', (e) => {
+  const item = e.target.closest('.clue-item');
+  if (!item) return;
+  const cid = item.dataset.cid;
+  activeClueId = activeClueId === cid ? null : cid;
+  renderDetective();
+});
+document.getElementById('resetClue').addEventListener('click', () => {
+  activeClueId = null;
+  renderDetective();
+});
+renderDetective();
+
+// ================= SECTION 5: ACTIONABLE PLAYBOOK =================
+const playData = {
+  research: `
+    <h3 style="font-size:18px; margin-bottom:10px;">🎓 路线 A：科研抢跑（最容易在 2027 顶会吃第一波红利的 5 个切入点）</h3>
+    <p style="font-size:14px; color:var(--text-muted); margin-bottom:14px;">
+      JEPA + SADL + INTACT 的最大红利在于<strong>算力门槛极低（单卡 4090/A100 几小时一轮实验）</strong>，高校小团队完全能跟大厂掰手腕！
+    </p>
+    <div class="grid-2">
+      <div class="detail-box">
+        <h4>方向 1：分层长程意图（Hierarchical INTACT / H-JEPA）</h4>
+        当前 INTACT 解决的是单阶段目标到动作。如何把长程复杂任务（如桌面整理、做饭）自动拆解为多步潜空间子目标序列 <i>z</i><sub>g1</sub> → <i>z</i><sub>g2</sub> → <i>z</i><sub>g3</sub>，是显而易见的下一篇顶会。
+      </div>
+      <div class="detail-box">
+        <h4>方向 2：语言指令 → 潜空间目标（VL-JEPA × INTACT）</h4>
+        当前 18M 具身原型线索中明确提到“没有语言”。用轻量 VL-JEPA 把自然语言指令直接映射到 INTACT 的目标意图向量 <i>z</i><sub>g</sub>，即可造出 <strong>&lt;100M 参数、3ms 推理的新一代轻量化 VLA</strong>！
+      </div>
+      <div class="detail-box">
+        <h4>方向 3：多模态触觉 / 力控 JEPA（Tactile + Vision）</h4>
+        孙俊涵强调“不同模态彼此促进”。把触觉/六维力传感器与视觉放入 SADL 供需正则潜空间，专攻插拔、拧螺丝、柔顺操作等纯视觉做不好的高价值工业任务。
+      </div>
+      <div class="detail-box">
+        <h4>方向 4：SADL 在大型基座（V-JEPA 2.1 / DINO / 多模态）的 Scaling Law</h4>
+        验证 SADL 的供需几何在千万级图文/视频数据、多模态投影头上是否同样把坍缩率打零，并研究其对特征涌现和表征秩的 Scaling 规律。
+      </div>
+    </div>
+  `,
+  robotics: `
+    <h3 style="font-size:18px; margin-bottom:10px;">🦾 路线 B：具身机器人低成本复现（个人/初创团队怎么喝汤）</h3>
+    <p style="font-size:14px; color:var(--text-muted); margin-bottom:14px;">
+      注意前瞻动态里最接地气的硬件线索：<strong>“piper 比较垃圾”、“都是 435（成本有限）”、“鱼眼”、“sim 里面 10 条以上就行”</strong>——这说明整套方案压根不挑昂贵硬件！
+    </p>
+    <div class="grid-3">
+      <div class="detail-box">
+        <h4>Step 1：先跑通开源基座</h4>
+        本周立刻 Clone <span class="code-inline">zju3dv/SADL</span> + <span class="code-inline">zju3dv/INTACT-JEPA</span> + <span class="code-inline">LeWorldModel</span>，在单卡 GPU 上用 RoboTwin 跑通 <span class="code-inline">handover_block</span> 仿真闭环。
+      </div>
+      <div class="detail-box">
+        <h4>Step 2：对照下周代码做 Diff</h4>
+        下周新项目一旦开源，直接对比它与 INTACT/SADL 的代码差异（重点看 Encoder 结构、数据增强/域随机化、Loss 公式），24 小时内就能吃透核心魔法。
+      </div>
+      <div class="detail-box">
+        <h4>Step 3：切入垂直低成本场景</h4>
+        如果 18M + 廉价 D435/鱼眼 + 10 条仿真就能真机部署，那么<strong>工业分拣、柔性上下料、桌面服务臂、甚至消费级百元机械臂</strong>的部署成本会被打穿（无需机柜级显卡，Jetson/端侧芯片即可跑 100Hz+ 闭环）。
+      </div>
+    </div>
+  `,
+  edge: `
+    <h3 style="font-size:18px; margin-bottom:10px;">📱 路线 C：端侧极小多模态 &amp; 生态工具机会</h3>
+    <p style="font-size:14px; color:var(--text-muted); margin-bottom:14px;">
+      结合 <strong>VL-JEPA</strong>（预测连续语义向量，按需解码）与社区热议的<strong>“端侧手机可运行的几十M级多模态模型”</strong>，端侧 AI 正在出现全新产品形态：
+    </p>
+    <div class="grid-2">
+      <div class="detail-box">
+        <h4>🕶️ 永远在线的 AR 眼镜 / 手机视觉伴侣</h4>
+        传统 VLM 看视频必须持续抽帧调云端 API，费钱又烫手。几十M 的多模态 JEPA 可以在端侧持续以极低功耗更新潜空间“世界状态”，只在检测到关键变化/意图时才触发提醒或轻量语言回复。
+      </div>
+      <div class="detail-box">
+        <h4>🛠️ 开发者工具 &amp; 评测基准（卖水人逻辑）</h4>
+        每次新范式爆发，最先受益的往往是<strong>可视化诊断工具与统一基准</strong>：例如 <em>JEPA 有效秩 / 供需比监控面板（SADL TensorBoard/W&amp;B 插件）</em>、<em>跨本体 Zero-Shot Sim2Real Benchmark</em>、<em>极简 PyTorch JEPA 统一库（集成 SIGReg + SADL + INTACT）</em>。
+      </div>
+    </div>
+  `,
+  repos: `
+    <h3 style="font-size:18px; margin-bottom:10px;">📦 核心开源仓库直达 &amp; 本周抢跑清单</h3>
+    <table class="repo-table">
+      <thead>
+        <tr>
+          <th>项目</th>
+          <th>作者 / 团队</th>
+          <th>核心价值</th>
+          <th>传送门</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>SADL</strong></td>
+          <td>孙俊涵 · ZJU / 清华 / 阿里</td>
+          <td>零参数单边供需正则，坍缩率 50%→0%</td>
+          <td><a href="https://github.com/zju3dv/SADL" target="_blank">zju3dv/SADL ↗</a></td>
+        </tr>
+        <tr>
+          <td><strong>INTACT-JEPA</strong></td>
+          <td>孙俊涵 · ZJU / RoboParty</td>
+          <td>同构意图-动作，3ms 免搜索世界模型控制</td>
+          <td><a href="https://github.com/zju3dv/INTACT-JEPA" target="_blank">zju3dv/INTACT-JEPA ↗</a></td>
+        </tr>
+        <tr>
+          <td><strong>孙俊涵个人主页</strong></td>
+          <td>Junhan Sun (DavidSunok)</td>
+          <td>第一时间盯紧下周新论文与代码发布</td>
+          <td><a href="https://davidsunok.github.io/" target="_blank">davidsunok.github.io ↗</a></td>
+        </tr>
+        <tr>
+          <td><strong>LeWorldModel (LeWM)</strong></td>
+          <td>Yann LeCun / Balestriero 等</td>
+          <td>15M 像素端到端双损失 JEPA 世界模型</td>
+          <td><a href="https://arxiv.org/abs/2603.19312" target="_blank">arXiv:2603.19312 ↗</a></td>
+        </tr>
+        <tr>
+          <td><strong>LeJEPA (SIGReg)</strong></td>
+          <td>Randall Balestriero &amp; Yann LeCun</td>
+          <td>50 行代码各向同性高斯正则数学基石</td>
+          <td><a href="https://arxiv.org/abs/2511.08544" target="_blank">arXiv:2511.08544 ↗</a></td>
+        </tr>
+        <tr>
+          <td><strong>V-JEPA 2 / 2.1 &amp; VL-JEPA</strong></td>
+          <td>Meta AI / AMI Labs 生态</td>
+          <td>大规模视频稠密特征 &amp; 视觉-语言潜空间预测</td>
+          <td><a href="https://arxiv.org/abs/2603.14482" target="_blank">V-JEPA 2.1 ↗</a> · <a href="https://arxiv.org/abs/2512.10942" target="_blank">VL-JEPA ↗</a></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h4 style="margin-top:20px; font-size:15px; color:var(--accent-green);">✅ 下周爆发前 5 步抢跑自检清单（进度自动保存至本地）</h4>
+    <div class="checklist" id="prepChecklist"></div>
+  `
+};
+
+const prepItems = [
+  '精读 LeJEPA (SIGReg) 50 行核心实现与 LeWM 双损失代码，建立“潜空间高斯正则”直觉',
+  'Clone 并研读 zju3dv/SADL 源码：看懂 q（需求）与 k（供给）在代码里到底怎么算',
+  'Clone 并研读 zju3dv/INTACT-JEPA 源码：看懂 4-slot 同构意图-动作算子结构',
+  '在单卡环境配好 RoboTwin 仿真（特别是 handover_block 任务），提前备好复现环境',
+  '关注 Junhan Sun GitHub / X 与 Yann LeCun / AMI Labs 动态，下周论文一发布立刻用 6 项硬指标做代码级 Diff 验证'
+];
+
+function renderChecklist() {
+  const box = document.getElementById('prepChecklist');
+  if (!box) return;
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem('jepa_prep_v1') || '{}'); } catch {}
+  box.innerHTML = prepItems.map((text, i) => `
+    <label class="chk-row ${saved[i] ? 'done' : ''}">
+      <input type="checkbox" data-idx="${i}" ${saved[i] ? 'checked' : ''} />
+      <span style="font-size:13.5px;">${text}</span>
+    </label>
+  `).join('');
+  box.querySelectorAll('input').forEach(inp => {
+    inp.addEventListener('change', () => {
+      saved[inp.dataset.idx] = inp.checked;
+      try { localStorage.setItem('jepa_prep_v1', JSON.stringify(saved)); } catch {}
+      inp.closest('.chk-row').classList.toggle('done', inp.checked);
+    });
+  });
+}
+
+function renderPlaybook(tab) {
+  document.getElementById('playContent').innerHTML = playData[tab];
+  if (tab === 'repos') renderChecklist();
+}
+renderPlaybook('research');
+
+document.getElementById('playTabs').addEventListener('click', (e) => {
+  const btn = e.target.closest('.tab-btn');
+  if (!btn) return;
+  document.querySelectorAll('#playTabs .tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderPlaybook(btn.dataset.play);
+});
+</script>
+</body>
+</html>
